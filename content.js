@@ -17,7 +17,7 @@ function consentHTML() {
   <p><b>What this study is about.</b> This is a high school science research project on how sleep timing relates to thinking skills such as memory and attention in adults aged ${c.MIN_AGE} to ${c.MAX_AGE}.</p>
   <p><b>What you will do.</b> In week 1 you answer a questionnaire about your background and your sleep (about 15 to 20 minutes) and complete four short computer tasks on memory, attention and reaction time (about 10 to 15 minutes). In weeks 2 and 3 you answer two questions about your sleep and repeat the four tasks (about 10 to 15 minutes each time). The tasks need a computer with a keyboard; the questionnaire works on a phone.</p>
   <p><b>Risks.</b> The risk is minimal. The tasks are hard on purpose, so it is normal to find them frustrating. Some questions ask about your health and habits: whether you have been diagnosed with depression, high blood pressure or diabetes, and whether you smoke or drink. Each of these has a "Prefer not to say" option.</p>
-  <p><b>What we collect and how it is protected.</b> We do not collect your name, date of birth, address or any medical record. We ask for your email address only to send you your login code (and to resend it if you forget it). It is kept with your answers in the study's password-protected file, never shared, and deleted once data collection closes. Your answers are otherwise identified only by a study number. Data is kept on password-protected storage, and results are only ever reported for the group, never for an individual.</p>
+  <p><b>What we collect and how it is protected.</b> We do not collect your name, date of birth, address or any medical record. We ask only for the first three digits of your ZIP code, which cover a wide area and can't identify you. We ask for your email address only to send you your login code (and to resend it if you forget it). It is kept with your answers in the study's password-protected file, never shared, and deleted once data collection closes. Your answers are otherwise identified only by a study number. Data is kept on password-protected storage, and results are only ever reported for the group, never for an individual.</p>
   <p><b>Your results.</b> After each task you will see your score on it, such as how many word pairs you remembered. These are task scores, not a health measure. You will not receive any Alzheimer's-related score, and nothing in this study is a diagnosis.</p>
   <p><b>Benefits.</b> There is no direct benefit to you. The study helps test whether sleep timing carries early information about Alzheimer's risk.</p>
   <p><b>Taking part is voluntary.</b> You can stop at any time, for any reason, without any penalty.</p>
@@ -140,7 +140,7 @@ const QUESTIONNAIRE = [
   },
   {
     key: "history", title: "Work schedule history",
-    intro: "Last section. These questions are about the schedules you have had to keep over your adult life.",
+    intro: "These questions are about the schedules you have had to keep over your adult life.",
     items: [
       { id: "shift_years", q: "In total, how many years have you worked night shifts or rotating shifts? (Enter 0 if never.)", type: "number", min: 0, max: 60, unit: "years" },
       { heading: "In each decade of your adult life, what time did you have to be up on most weekdays?" },
@@ -152,6 +152,16 @@ const QUESTIONNAIRE = [
       { id: "years_before_7", q: "In total, about how many years of your adult life have you had to be up before 7:00 AM on weekdays?", type: "number", min: 0, max: 70, unit: "years" },
       { id: "wake_change_12mo", q: "In the past 12 months, has the time you have to wake up on weekdays changed (for example a new job, retirement, or working from home)?", type: "radio", options: opts(["Yes", "No"]) },
       { id: "wake_change_detail", q: "If yes, what changed, and roughly when?", type: "text", showIf: { wake_change_12mo: "Yes" } },
+    ],
+  },
+  {
+    key: "location", title: "Where you live",
+    intro: "Last section. A couple of quick questions about where you live.",
+    items: [
+      { id: "in_us", q: "Do you live in the United States?", type: "radio", options: opts(["Yes", "No"]) },
+      { id: "zip3", q: "What are the first three digits of your ZIP code? Only the first three are asked, which cover a wide area.", type: "text",
+        pattern: "^[0-9]{3}$", patternMsg: "Please enter exactly three digits.", inputmode: "numeric", maxlength: 3, showIf: { in_us: "Yes" } },
+      { id: "years_in_area", q: "How many years have you lived in your current area (the same city or town)?", type: "number", min: 0, max: 110, unit: "years" },
     ],
   },
 ];

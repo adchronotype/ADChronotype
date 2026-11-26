@@ -396,7 +396,7 @@ function fieldInner(it) {
     case "time":
       return `<div class="item">${label}${timeSelect(it.id, v)}</div>`;
     case "text":
-      return `<div class="item">${label}<input type="text" data-id="${it.id}" value="${esc(v)}" /></div>`;
+      return `<div class="item">${label}<input type="text" data-id="${it.id}" ${it.maxlength ? `maxlength="${it.maxlength}"` : ""} ${it.inputmode ? `inputmode="${it.inputmode}"` : ""} value="${esc(v)}" /><div class="field-err"></div></div>`;
     case "select":
       return `<div class="item">${label}<select data-id="${it.id}"><option value="">Select…</option>${it.options.map((o) => `<option ${String(o.value) === String(v) ? "selected" : ""} value="${esc(o.value)}">${o.label}</option>`).join("")}</select></div>`;
     case "radio":
@@ -506,6 +506,18 @@ function screenSection(section, mode = "new") {
         if (box) box.textContent = el.dataset.id === "age"
           ? `This study is for adults aged ${CONFIG.MIN_AGE} to ${CONFIG.MAX_AGE}. Please check your age.`
           : `Please enter a number from ${el.min} to ${el.max}.`;
+      }
+    });
+    // Text answers with a set format (e.g. the 3-digit ZIP prefix)
+    section.items.forEach((it) => {
+      if (!it.pattern || !it.id) return;
+      const el = form.querySelector(`[data-id="${it.id}"]`);
+      if (!el || el.value.trim() === "" || el.closest(".cond.hidden")) return;
+      if (!new RegExp(it.pattern).test(el.value.trim())) {
+        bad.push(el);
+        el.classList.add("invalid");
+        const box = el.closest(".item")?.querySelector(".field-err");
+        if (box) box.textContent = it.patternMsg || "Please check this answer.";
       }
     });
     if (bad.length) { $("msg").innerHTML = errorBox(`Please fix the highlighted ${bad.length > 1 ? "answers" : "answer"} above.`); bad[0].scrollIntoView({ block: "center" }); return; }

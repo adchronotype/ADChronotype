@@ -3,7 +3,7 @@
  * Paste this whole file into Extensions > Apps Script. Setup steps are in README.md.
  *
  * Tabs it creates and fills:
- *   Responses  one row per person: identity, simple answers, MEQ / PSQI / MCTQ results (click to jump
+ *   Responses  one row per person: identity, simple answers (including the ZIP prefix and years in area), MEQ / PSQI / MCTQ results (click to jump
  *              to the full answers), and each week's sleep and test scores
  *   MEQ, PSQI, MCTQ   every answer, one row per person
  *   Tests      one row per finished test, with every detail
@@ -21,8 +21,9 @@ const ABOUT = ["age", "sex", "ethnicity", "ethnicity_other", "height_cm", "heigh
 const SLEEP = ["habitual_sleep", "habitual_wake", "preferred_sleep", "preferred_wake", "sleep_at"];
 const SUMMARY = ["MEQ", "PSQI", "MCTQ (MSFsc)"];
 const HISTORY = ["shift_years", "wake_20s", "wake_30s", "wake_40s", "wake_50s", "wake_60s", "years_before_7", "wake_change_12mo", "wake_change_detail", "history_at", "meq_at", "psqi_at"];
+const LOCATION = ["in_us", "zip3", "years_in_area", "location_at"];
 const WEEK = w => ["sleep_time", "wake_time", "normal", "sleep_at", "memory", "stroop_cong", "stroop_incong", "digit_span", "rt_ms", "completed_at"].map(k => `w${w}_${k}`);
-const RESPONSES_COLS = [].concat(IDENTITY, ABOUT, SLEEP, SUMMARY, HISTORY, WEEK(1), WEEK(2), WEEK(3));
+const RESPONSES_COLS = [].concat(IDENTITY, ABOUT, SLEEP, SUMMARY, HISTORY, LOCATION, WEEK(1), WEEK(2), WEEK(3));
 const DETAIL_LEAD = { MEQ: ["reg_no", "meq_result"], PSQI: ["reg_no", "psqi_global", "psqi_c1", "psqi_c2", "psqi_c3", "psqi_c4", "psqi_c5", "psqi_c6", "psqi_c7", "psqi_efficiency_pct"], MCTQ: ["reg_no", "msfsc"] };
 const TEST_KEYS = ["memory", "stroop", "digitspan", "rt"];
 
@@ -227,8 +228,9 @@ function saveData(p) {
         appendObject("Edits", { reg_no: reg, at: t, section: s, question: (p.questions && p.questions[k]) || k, original: show(old, k), new: show(a, k) }, ["reg_no", "at", "section", "question", "original", "new"]);
       });
     }
-    if (s === "about" || s === "history") {
+    if (s === "about" || s === "history" || s === "location") {
       const o = {}; Object.keys(a).forEach(k => { if (!/_answer$/.test(k)) o[k] = a[k]; });
+      if (o.zip3) o.zip3 = "'" + o.zip3;   // keep leading zeros (e.g. 021)
       if (!p.edit || !person[s + "_at"]) o[s + "_at"] = t;
       writeFields(sh, r, o, RESPONSES_COLS);
     } else if (s === "sleep") {
@@ -328,6 +330,7 @@ function profile(r) {
   if (p.sleep_at) sections.sleep = { saved_at: p.sleep_at, answers: Object.assign(pick(SLEEP), detail("MCTQ")) };
   if (p.meq_at) sections.meq = { saved_at: p.meq_at, answers: detail("MEQ") };
   if (p.psqi_at) sections.psqi = { saved_at: p.psqi_at, answers: detail("PSQI") };
+  if (p.location_at) sections.location = { saved_at: p.location_at, answers: pick(LOCATION) };
   if (p.history_at) sections.history = { saved_at: p.history_at, answers: pick(HISTORY.filter(k => k !== "meq_at" && k !== "psqi_at")) };
   const weeks = {};
   for (let w = 1; w <= 3; w++) {
