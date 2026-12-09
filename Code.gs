@@ -3,7 +3,7 @@
  * Paste this whole file into Extensions > Apps Script. Setup steps are in README.md.
  *
  * Tabs it creates and fills:
- *   Responses  one row per person: identity, simple answers (including the ZIP prefix and years in area), MEQ / PSQI / MCTQ results (click to jump
+ *   Responses  one row per person: identity, simple answers (including the ZIP prefix, or country and nearest major city outside the US, and years in area), MEQ / PSQI / MCTQ results (click to jump
  *              to the full answers), and each week's sleep and test scores
  *   MEQ, PSQI, MCTQ   every answer, one row per person
  *   Tests      one row per finished test, with every detail
@@ -21,7 +21,7 @@ const ABOUT = ["age", "sex", "ethnicity", "ethnicity_other", "height_cm", "heigh
 const SLEEP = ["habitual_sleep", "habitual_wake", "preferred_sleep", "preferred_wake", "sleep_at"];
 const SUMMARY = ["MEQ", "PSQI", "MCTQ (MSFsc)"];
 const HISTORY = ["shift_years", "wake_20s", "wake_30s", "wake_40s", "wake_50s", "wake_60s", "years_before_7", "wake_change_12mo", "wake_change_detail", "history_at", "meq_at", "psqi_at"];
-const LOCATION = ["in_us", "zip3", "years_in_area", "location_at"];
+const LOCATION = ["in_us", "zip3", "country", "nearest_city", "years_in_area", "location_at"];
 const WEEK = w => ["sleep_time", "wake_time", "normal", "sleep_at", "memory", "stroop_cong", "stroop_incong", "digit_span", "rt_ms", "completed_at"].map(k => `w${w}_${k}`);
 const RESPONSES_COLS = [].concat(IDENTITY, ABOUT, SLEEP, SUMMARY, HISTORY, LOCATION, WEEK(1), WEEK(2), WEEK(3));
 const DETAIL_LEAD = { MEQ: ["reg_no", "meq_result"], PSQI: ["reg_no", "psqi_global", "psqi_c1", "psqi_c2", "psqi_c3", "psqi_c4", "psqi_c5", "psqi_c6", "psqi_c7", "psqi_efficiency_pct"], MCTQ: ["reg_no", "msfsc"] };
